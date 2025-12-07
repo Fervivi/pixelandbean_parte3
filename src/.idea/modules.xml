@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/PixelAndBeans.iml" filepath="$PROJECT_DIR$/PixelAndBeans.iml" />
+      <module fileurl="file://$PROJECT_DIR$/cl/cl.iml" filepath="$PROJECT_DIR$/cl/cl.iml" />
+    </modules>
+  </component>
+</project>
