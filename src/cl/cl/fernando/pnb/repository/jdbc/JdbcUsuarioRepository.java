@@ -11,148 +11,187 @@ import java.util.Optional;
 
 public class JdbcUsuarioRepository implements UsuarioRepository {
 
-    @Override
-    public Optional<Usuario> findById(int id) {
-        String sql = "SELECT * FROM usuario WHERE id = ?";
-
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return Optional.of(mapUsuario(rs));
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al buscar usuario por ID", e);
-        }
-
-        return Optional.empty();
+    // =========================================================
+    //  Conexión usando DatabaseConfig (método estático)
+    // =========================================================
+    private Connection getConnection() throws SQLException {
+        return DatabaseConfig.getConnection();
     }
 
+    // =========================================================
+    //  OBTENER TODOS
+    // =========================================================
     @Override
-    public Optional<Usuario> findByUsername(String username) {
-        String sql = "SELECT * FROM usuario WHERE username = ?";
+    public List<Usuario> obtenerTodos() {
+        List<Usuario> usuarios = new ArrayList<>();
 
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        String sql = "SELECT * FROM usuario ORDER BY id ASC";
 
-            stmt.setString(1, username);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return Optional.of(mapUsuario(rs));
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al buscar usuario por username", e);
-        }
-
-        return Optional.empty();
-    }
-
-    @Override
-    public List<Usuario> findAll() {
-        String sql = "SELECT * FROM usuario ORDER BY id";
-        List<Usuario> list = new ArrayList<>();
-
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
-                list.add(mapUsuario(rs));
+                usuarios.add(mapRow(rs));
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Error al listar usuarios", e);
+            e.printStackTrace();
         }
 
-        return list;
+        return usuarios;
     }
 
+    // =========================================================
+    //  BUSCAR POR ID
+    // =========================================================
     @Override
-    public Usuario save(Usuario usuario) {
-        if (usuario.getId() == 0) {
-            return insert(usuario);
-        } else {
-            return update(usuario);
-        }
-    }
+    public Optional<Usuario> buscarPorId(int id) {
+        String sql = "SELECT * FROM usuario WHERE id = ?";
 
-    private Usuario insert(Usuario u) {
-        String sql = "INSERT INTO usuario (username, password, nombre_completo, email, rol, activo) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
-
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            stmt.setString(1, u.getUsername());
-            stmt.setString(2, u.getPassword());
-            stmt.setString(3, u.getNombreCompleto());
-            stmt.setString(4, u.getEmail());
-            stmt.setString(5, u.getRol());
-            stmt.setBoolean(6, u.isActivo());
-
-            stmt.executeUpdate();
-
-            ResultSet keys = stmt.getGeneratedKeys();
-            if (keys.next()) {
-                u.setId(keys.getInt(1));
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al insertar usuario", e);
-        }
-
-        return u;
-    }
-
-    private Usuario update(Usuario u) {
-        String sql = """
-            UPDATE usuario
-            SET username=?, password=?, nombre_completo=?, email=?, rol=?, activo=?
-            WHERE id=?
-            """;
-
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setString(1, u.getUsername());
-            stmt.setString(2, u.getPassword());
-            stmt.setString(3, u.getNombreCompleto());
-            stmt.setString(4, u.getEmail());
-            stmt.setString(5, u.getRol());
-            stmt.setBoolean(6, u.isActivo());
-            stmt.setInt(7, u.getId());
+            stmt.setInt(1, id);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return Optional.empty();
+    }
+
+    // =========================================================
+    //  BUSCAR POR USERNAME
+    // =========================================================
+    @Override
+    public Optional<Usuario> buscarPorUsername(String username) {
+        String sql = "SELECT * FROM usuario WHERE username = ?";
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, username);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return Optional.empty();
+    }
+
+    // =========================================================
+    //  INSERTAR
+    // =========================================================
+    @Override
+    public void insertar(Usuario usuario) {
+        String sql = """
+                INSERT INTO usuario (
+                    username,
+                    password,
+                    nombre_completo,
+                    email,
+                    rol,
+                    activo,
+                    fecha_creacion,
+                    fecha_modificacion
+                ) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())
+                """;
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            stmt.setString(1, usuario.getUsername());
+            stmt.setString(2, usuario.getPassword());
+            stmt.setString(3, usuario.getNombreCompleto());
+            stmt.setString(4, usuario.getEmail());
+            stmt.setString(5, usuario.getRol());
+            stmt.setBoolean(6, usuario.isActivo());
+
+            stmt.executeUpdate();
+
+            // si quieres capturar el ID autogenerado:
+            try (ResultSet rs = stmt.getGeneratedKeys()) {
+                if (rs.next()) {
+                    usuario.setId(rs.getInt(1));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // =========================================================
+    //  ACTUALIZAR
+    // =========================================================
+    @Override
+    public void actualizar(Usuario usuario) {
+        String sql = """
+                UPDATE usuario SET
+                    username = ?,
+                    password = ?,
+                    nombre_completo = ?,
+                    email = ?,
+                    rol = ?,
+                    activo = ?,
+                    fecha_modificacion = NOW()
+                WHERE id = ?
+                """;
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, usuario.getUsername());
+            stmt.setString(2, usuario.getPassword());
+            stmt.setString(3, usuario.getNombreCompleto());
+            stmt.setString(4, usuario.getEmail());
+            stmt.setString(5, usuario.getRol());
+            stmt.setBoolean(6, usuario.isActivo());
+            stmt.setInt(7, usuario.getId());
 
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            throw new RuntimeException("Error al actualizar usuario", e);
+            e.printStackTrace();
         }
-
-        return u;
     }
 
+    // =========================================================
+    //  ELIMINAR
+    // =========================================================
     @Override
-    public void deleteById(int id) {
+    public void eliminar(int id) {
         String sql = "DELETE FROM usuario WHERE id = ?";
 
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            throw new RuntimeException("Error al eliminar usuario", e);
+            e.printStackTrace();
         }
     }
 
-    private Usuario mapUsuario(ResultSet rs) throws SQLException {
+    // =========================================================
+    //  MAPEADOR ResultSet → Usuario
+    // =========================================================
+    private Usuario mapRow(ResultSet rs) throws SQLException {
+        // Usamos el constructor de 7 parámetros (sin fechas)
         return new Usuario(
                 rs.getInt("id"),
                 rs.getString("username"),
@@ -162,5 +201,8 @@ public class JdbcUsuarioRepository implements UsuarioRepository {
                 rs.getString("rol"),
                 rs.getBoolean("activo")
         );
+        // Si más adelante quieres setear fechas y tienes setters:
+        // usuario.setFechaCreacion(rs.getTimestamp("fecha_creacion").toLocalDateTime());
+        // usuario.setFechaModificacion(rs.getTimestamp("fecha_modificacion").toLocalDateTime());
     }
 }

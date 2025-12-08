@@ -1,18 +1,21 @@
 package cl.fernando.pnb.repository;
 
 import cl.fernando.pnb.model.Usuario;
+
 import java.util.List;
 import java.util.Optional;
 
 public interface UsuarioRepository {
 
-    Optional<Usuario> findById(int id);
+    List<Usuario> obtenerTodos();
 
-    Optional<Usuario> findByUsername(String username);
+    Optional<Usuario> buscarPorId(int id);
 
-    List<Usuario> findAll();
+    Optional<Usuario> buscarPorUsername(String username);
 
-    Usuario save(Usuario usuario);  // insert o update
+    void insertar(Usuario usuario);
 
-    void deleteById(int id);
+    void actualizar(Usuario usuario);
+
+    void eliminar(int id);
 }

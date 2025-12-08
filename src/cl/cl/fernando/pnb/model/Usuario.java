@@ -7,16 +7,21 @@ public class Usuario {
     private String password;
     private String nombreCompleto;
     private String email;
-    private String rol;      // ADMIN u OPERADOR
+    private String rol;      // ADMIN / OPERADOR
     private boolean activo;
 
     public Usuario() {
     }
 
-    // Constructor completo (con id)
-    public Usuario(int id, String username, String password,
-                   String nombreCompleto, String email,
-                   String rol, boolean activo) {
+    // Constructor sin id (para inserts)
+    public Usuario(String username, String password, String nombreCompleto,
+                   String email, String rol, boolean activo) {
+        this(0, username, password, nombreCompleto, email, rol, activo);
+    }
+
+    // Constructor completo
+    public Usuario(int id, String username, String password, String nombreCompleto,
+                   String email, String rol, boolean activo) {
         this.id = id;
         this.username = username;
         this.password = password;
@@ -26,21 +31,7 @@ public class Usuario {
         this.activo = activo;
     }
 
-    // Constructor completo sin id (por ejemplo para insertar en BD)
-    public Usuario(String username, String password,
-                   String nombreCompleto, String email,
-                   String rol, boolean activo) {
-        this(0, username, password, nombreCompleto, email, rol, activo);
-    }
-
-    // 🔵 NUEVO constructor SIN email (compatibilidad con UsuariosPanel)
-    //    new Usuario(username, password, nombre, rol, activo)
-    public Usuario(String username, String password,
-                   String nombreCompleto, String rol, boolean activo) {
-        this(0, username, password, nombreCompleto, "", rol, activo);
-    }
-
-    // Getters y setters
+    // --- Getters y setters ---
 
     public int getId() {
         return id;
