@@ -13,6 +13,6 @@ public interface VentaRepository {
 
     List<Venta> buscarTodas();
 
-    // 🔹 nuevo: marcar una venta como ANULADA
+
     void anular(int ventaId, String observaciones);
 }

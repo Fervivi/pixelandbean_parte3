@@ -38,12 +38,12 @@ public class VentasPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Panel principal dividido: izquierda productos, derecha carrito
+
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         splitPane.setResizeWeight(0.4);
         add(splitPane, BorderLayout.CENTER);
 
-        // --------- IZQUIERDA: Productos disponibles ---------
+
         JPanel leftPanel = new JPanel(new BorderLayout(5, 5));
         leftPanel.setBorder(BorderFactory.createTitledBorder("Productos disponibles"));
 
@@ -54,7 +54,7 @@ public class VentasPanel extends JPanel {
         JScrollPane productosScroll = new JScrollPane(productosList);
         leftPanel.add(productosScroll, BorderLayout.CENTER);
 
-        // Parte inferior izquierda: cantidad + botón agregar
+
         JPanel bottomLeft = new JPanel(new FlowLayout(FlowLayout.LEFT));
         bottomLeft.add(new JLabel("Cantidad:"));
 
@@ -69,7 +69,7 @@ public class VentasPanel extends JPanel {
 
         splitPane.setLeftComponent(leftPanel);
 
-        // --------- DERECHA: Carrito ---------
+
         JPanel rightPanel = new JPanel(new BorderLayout(5, 5));
         rightPanel.setBorder(BorderFactory.createTitledBorder("Carrito"));
 
@@ -94,7 +94,7 @@ public class VentasPanel extends JPanel {
         JScrollPane carritoScroll = new JScrollPane(carritoTable);
         rightPanel.add(carritoScroll, BorderLayout.CENTER);
 
-        // Parte inferior derecha: botones y total
+
         JPanel bottomRight = new JPanel(new BorderLayout());
 
         JPanel botonesPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));

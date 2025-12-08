@@ -174,7 +174,7 @@ public class UsuariosPanel extends JPanel {
 
         idField.setText(String.valueOf(id));
         usernameField.setText(username);
-        // Por seguridad no mostramos el password real, se puede dejar vacío
+
         passwordField.setText("");
         nombreField.setText(nombre);
         emailField.setText(email);
@@ -213,8 +213,7 @@ public class UsuariosPanel extends JPanel {
             }
         }
 
-        // Si es actualización y password viene vacío, podrías conservar la anterior.
-        // Para simplificar, por ahora requerimos password siempre:
+
         if (password.isEmpty()) {
             JOptionPane.showMessageDialog(this,
                     "La password no puede estar vacía al guardar.",

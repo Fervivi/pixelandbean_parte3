@@ -131,7 +131,7 @@ public class MainFrame extends JFrame {
         return item;
     }
 
-    // --- Status bar ---
+
 
     private JPanel crearStatusBar() {
         JPanel statusBar = new JPanel(new BorderLayout());
@@ -167,7 +167,7 @@ public class MainFrame extends JFrame {
         contentPanel.repaint();
     }
 
-    // --- Manejo de usuario actual / roles ---
+
 
     public void setUsuarioActual(Usuario usuario) {
         this.usuarioActual = usuario;
@@ -197,11 +197,7 @@ public class MainFrame extends JFrame {
                 " (" + usuarioActual.getRol() + ", " + estado + ")";
     }
 
-    /**
-     * Regla de roles:
-     *  - ADMIN: puede acceder a todo
-     *  - Cualquier otro rol: no puede acceder a Usuarios, lo demás SÍ
-     */
+
     private void aplicarPermisosPorRol() {
         if (usuariosMenuItem == null) return;
 
@@ -218,7 +214,7 @@ public class MainFrame extends JFrame {
         }
     }
 
-    // --- Acciones menú ---
+
 
     private void handleLogout(ActionEvent e) {
         int confirm = JOptionPane.showConfirmDialog(this,
@@ -227,7 +223,7 @@ public class MainFrame extends JFrame {
                 JOptionPane.YES_NO_OPTION);
 
         if (confirm == JOptionPane.YES_OPTION) {
-            // limpiar info de usuario
+
             usuarioActual = null;
             actualizarStatusBar();
             aplicarPermisosPorRol();

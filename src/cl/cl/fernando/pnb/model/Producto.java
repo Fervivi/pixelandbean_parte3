@@ -13,7 +13,7 @@ public class Producto {
     public Producto() {
     }
 
-    // Constructor completo (con descripción)
+
     public Producto(int id, String nombre, String categoria,
                     String tipo, String descripcion,
                     int precio, boolean activo) {
@@ -26,26 +26,26 @@ public class Producto {
         this.activo = activo;
     }
 
-    // Constructor compatible sin descripción (por si lo usas en algún lado)
+
     public Producto(int id, String nombre, String categoria,
                     String tipo, int precio, boolean activo) {
         this(id, nombre, categoria, tipo, "", precio, activo);
     }
 
-    // Constructor sin id, con descripción (para inserts)
+
     public Producto(String nombre, String categoria,
                     String tipo, String descripcion,
                     int precio, boolean activo) {
         this(0, nombre, categoria, tipo, descripcion, precio, activo);
     }
 
-    // Constructor sin id ni descripción
+
     public Producto(String nombre, String categoria,
                     String tipo, int precio, boolean activo) {
         this(0, nombre, categoria, tipo, "", precio, activo);
     }
 
-    // Getters y setters
+
 
     public int getId() {
         return id;

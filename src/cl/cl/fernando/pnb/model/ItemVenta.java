@@ -15,7 +15,6 @@ public class ItemVenta {
         this.precioUnitario = precioUnitario;
     }
 
-    // --- Getters y setters ---
 
     public Producto getProducto() {
         return producto;

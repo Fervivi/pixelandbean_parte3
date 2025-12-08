@@ -1,0 +1,10 @@
+<component name="ArtifactManager">
+  <artifact type="jar" build-on-make="true" name="PixelAndBeans.jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/PixelAndBeans_jar</output-path>
+    <root id="archive" name="cl.jar">
+      <element id="module-output" name="cl" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/../../../../../mysql-connector-j-9.5.0/mysql-connector-j-9.5.0/mysql-connector-j-9.5.0.jar" path-in-jar="/" />
+      <element id="dir-copy" path="$PROJECT_DIR$/../META-INF" />
+    </root>
+  </artifact>
+</component>

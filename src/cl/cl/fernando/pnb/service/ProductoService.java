@@ -38,7 +38,6 @@ public class ProductoService {
         repo.toggleActivo(id);
     }
 
-    // 👉 Este es el que te faltaba en ProductosPanel
     public List<String> obtenerCategorias() {
         return repo.findDistinctCategorias();
     }

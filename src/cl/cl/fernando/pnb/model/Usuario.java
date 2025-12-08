@@ -13,13 +13,12 @@ public class Usuario {
     public Usuario() {
     }
 
-    // Constructor sin id (para inserts)
+
     public Usuario(String username, String password, String nombreCompleto,
                    String email, String rol, boolean activo) {
         this(0, username, password, nombreCompleto, email, rol, activo);
     }
 
-    // Constructor completo
     public Usuario(int id, String username, String password, String nombreCompleto,
                    String email, String rol, boolean activo) {
         this.id = id;

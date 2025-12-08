@@ -30,7 +30,7 @@ public class Venta {
         }
     }
 
-    // --- Getters y setters ---
+
 
     public int getId() {
         return id;
