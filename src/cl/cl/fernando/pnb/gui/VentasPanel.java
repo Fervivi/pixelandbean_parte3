@@ -17,13 +17,13 @@ public class VentasPanel extends JPanel {
     private final ProductoService productoService;
     private final VentaService ventaService;
 
-    private JList<Producto> productosList;
     private DefaultListModel<Producto> productosListModel;
+    private JList<Producto> productosList;
 
-    private JTable carritoTable;
     private DefaultTableModel carritoTableModel;
+    private JTable carritoTable;
 
-    private JTextField cantidadField;
+    private JSpinner cantidadSpinner;
     private JLabel totalLabel;
 
     public VentasPanel(ProductoService productoService, VentaService ventaService) {
@@ -32,89 +32,101 @@ public class VentasPanel extends JPanel {
 
         initUI();
         cargarProductos();
-        actualizarTotal();
     }
 
     private void initUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Lista de productos
+        // Panel principal dividido: izquierda productos, derecha carrito
+        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+        splitPane.setResizeWeight(0.4);
+        add(splitPane, BorderLayout.CENTER);
+
+        // --------- IZQUIERDA: Productos disponibles ---------
+        JPanel leftPanel = new JPanel(new BorderLayout(5, 5));
+        leftPanel.setBorder(BorderFactory.createTitledBorder("Productos disponibles"));
+
         productosListModel = new DefaultListModel<>();
         productosList = new JList<>(productosListModel);
         productosList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
         JScrollPane productosScroll = new JScrollPane(productosList);
-        productosScroll.setBorder(BorderFactory.createTitledBorder("Productos disponibles"));
+        leftPanel.add(productosScroll, BorderLayout.CENTER);
 
-        // Panel de cantidad y botón agregar
-        JPanel centroIzq = new JPanel(new BorderLayout(5, 5));
-        JPanel agregarPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        agregarPanel.add(new JLabel("Cantidad:"));
-        cantidadField = new JTextField("1", 5);
-        agregarPanel.add(cantidadField);
+        // Parte inferior izquierda: cantidad + botón agregar
+        JPanel bottomLeft = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        bottomLeft.add(new JLabel("Cantidad:"));
+
+        cantidadSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 100, 1));
+        bottomLeft.add(cantidadSpinner);
+
         JButton agregarBtn = new JButton("Agregar al carrito");
-        agregarPanel.add(agregarBtn);
+        agregarBtn.addActionListener(e -> agregarAlCarrito());
+        bottomLeft.add(agregarBtn);
 
-        centroIzq.add(productosScroll, BorderLayout.CENTER);
-        centroIzq.add(agregarPanel, BorderLayout.SOUTH);
+        leftPanel.add(bottomLeft, BorderLayout.SOUTH);
 
-        // Carrito (tabla)
-        String[] cols = {"ID", "Producto", "Cantidad", "Precio unitario", "Subtotal"};
-        carritoTableModel = new DefaultTableModel(cols, 0) {
+        splitPane.setLeftComponent(leftPanel);
+
+        // --------- DERECHA: Carrito ---------
+        JPanel rightPanel = new JPanel(new BorderLayout(5, 5));
+        rightPanel.setBorder(BorderFactory.createTitledBorder("Carrito"));
+
+        carritoTableModel = new DefaultTableModel(
+                new Object[]{"ID", "Producto", "Cantidad", "Precio unitario", "Subtotal"}, 0
+        ) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
+
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                return switch (columnIndex) {
+                    case 0, 2, 3, 4 -> Integer.class;
+                    default -> String.class;
+                };
+            }
         };
+
         carritoTable = new JTable(carritoTableModel);
         JScrollPane carritoScroll = new JScrollPane(carritoTable);
-        carritoScroll.setBorder(BorderFactory.createTitledBorder("Carrito"));
+        rightPanel.add(carritoScroll, BorderLayout.CENTER);
 
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, centroIzq, carritoScroll);
-        split.setResizeWeight(0.4);
-        add(split, BorderLayout.CENTER);
+        // Parte inferior derecha: botones y total
+        JPanel bottomRight = new JPanel(new BorderLayout());
 
-        // Panel inferior con total y botones
-        JPanel bottom = new JPanel(new BorderLayout());
+        JPanel botonesPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton quitarBtn = new JButton("Quitar seleccionado");
+        quitarBtn.addActionListener(e -> quitarSeleccionado());
+        botonesPanel.add(quitarBtn);
+
+        JButton cancelarBtn = new JButton("Cancelar venta");
+        cancelarBtn.addActionListener(e -> cancelarVenta());
+        botonesPanel.add(cancelarBtn);
+
+        JButton confirmarBtn = new JButton("Confirmar venta");
+        confirmarBtn.addActionListener(e -> confirmarVenta());
+        botonesPanel.add(confirmarBtn);
+
+        bottomRight.add(botonesPanel, BorderLayout.EAST);
 
         totalLabel = new JLabel("Total: $0");
-        totalLabel.setFont(totalLabel.getFont().deriveFont(Font.BOLD, 16f));
-        bottom.add(totalLabel, BorderLayout.WEST);
+        totalLabel.setFont(totalLabel.getFont().deriveFont(Font.BOLD));
+        bottomRight.add(totalLabel, BorderLayout.WEST);
 
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton quitarBtn = new JButton("Quitar seleccionado");
-        JButton cancelarBtn = new JButton("Cancelar venta");
-        JButton confirmarBtn = new JButton("Confirmar venta");
+        rightPanel.add(bottomRight, BorderLayout.SOUTH);
 
-        botones.add(quitarBtn);
-        botones.add(cancelarBtn);
-        botones.add(confirmarBtn);
-
-        bottom.add(botones, BorderLayout.EAST);
-
-        add(bottom, BorderLayout.SOUTH);
-
-        // Listeners
-        agregarBtn.addActionListener(e -> agregarAlCarrito());
-        productosList.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                if (evt.getClickCount() == 2) {
-                    agregarAlCarrito();
-                }
-            }
-        });
-
-        quitarBtn.addActionListener(e -> quitarDelCarrito());
-        cancelarBtn.addActionListener(e -> limpiarCarrito());
-        confirmarBtn.addActionListener(e -> confirmarVenta());
+        splitPane.setRightComponent(rightPanel);
     }
+
+    // --------- LÓGICA ---------
 
     private void cargarProductos() {
         productosListModel.clear();
         for (Producto p : productoService.obtenerTodos()) {
-            if (p.isActivo()) {
-                productosListModel.addElement(p);
-            }
+            productosListModel.addElement(p);
         }
     }
 
@@ -122,39 +134,28 @@ public class VentasPanel extends JPanel {
         Producto seleccionado = productosList.getSelectedValue();
         if (seleccionado == null) {
             JOptionPane.showMessageDialog(this,
-                    "Seleccione un producto de la lista.",
+                    "Debe seleccionar un producto.",
                     "Ventas",
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int cantidad;
-        try {
-            cantidad = Integer.parseInt(cantidadField.getText().trim());
-            if (cantidad <= 0) throw new NumberFormatException();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Ingrese una cantidad válida (entero > 0).",
-                    "Ventas",
-                    JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        int precioUnitario = seleccionado.getPrecio();
-        int subtotal = cantidad * precioUnitario;
+        int cantidad = (Integer) cantidadSpinner.getValue();
+        int precio = seleccionado.getPrecio();
+        int subtotal = cantidad * precio;
 
         carritoTableModel.addRow(new Object[]{
                 seleccionado.getId(),
                 seleccionado.getNombre(),
                 cantidad,
-                precioUnitario,
+                precio,
                 subtotal
         });
 
         actualizarTotal();
     }
 
-    private void quitarDelCarrito() {
+    private void quitarSeleccionado() {
         int row = carritoTable.getSelectedRow();
         if (row == -1) {
             JOptionPane.showMessageDialog(this,
@@ -167,49 +168,76 @@ public class VentasPanel extends JPanel {
         actualizarTotal();
     }
 
-    private void limpiarCarrito() {
-        carritoTableModel.setRowCount(0);
-        actualizarTotal();
-    }
+    private void cancelarVenta() {
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "¿Desea cancelar la venta actual?",
+                "Cancelar venta",
+                JOptionPane.YES_NO_OPTION);
 
-    private void actualizarTotal() {
-        int total = 0;
-        for (int i = 0; i < carritoTableModel.getRowCount(); i++) {
-            total += (int) carritoTableModel.getValueAt(i, 4);
+        if (confirm == JOptionPane.YES_OPTION) {
+            limpiarCarrito();
         }
-        totalLabel.setText("Total: $" + total);
     }
 
     private void confirmarVenta() {
-        if (carritoTableModel.getRowCount() == 0) {
+        int rowCount = carritoTableModel.getRowCount();
+        if (rowCount == 0) {
             JOptionPane.showMessageDialog(this,
-                    "El carrito está vacío.",
+                    "No hay productos en el carrito.",
                     "Ventas",
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         List<ItemVenta> items = new ArrayList<>();
-        for (int i = 0; i < carritoTableModel.getRowCount(); i++) {
-            int id = (int) carritoTableModel.getValueAt(i, 0);
-            String nombre = (String) carritoTableModel.getValueAt(i, 1);
-            int cantidad = (int) carritoTableModel.getValueAt(i, 2);
-            int precioUnitario = (int) carritoTableModel.getValueAt(i, 3);
 
-            // Buscar producto por id (para tener referencia al modelo)
-            Producto producto = productoService.buscarPorId(id)
-                    .orElse(new Producto(id, nombre, "", "", precioUnitario, true));
+        for (int i = 0; i < rowCount; i++) {
+            int idProducto     = (Integer) carritoTableModel.getValueAt(i, 0);
+            String nombre      = (String)  carritoTableModel.getValueAt(i, 1);
+            int cantidad       = (Integer) carritoTableModel.getValueAt(i, 2);
+            int precioUnitario = (Integer) carritoTableModel.getValueAt(i, 3);
 
-            items.add(new ItemVenta(producto, cantidad, precioUnitario));
+            // No necesitamos el producto completo, sólo el id (y opcionalmente el nombre)
+            Producto p = new Producto();
+            p.setId(idProducto);
+            p.setNombre(nombre);
+
+            ItemVenta item = new ItemVenta(p, cantidad, precioUnitario);
+            items.add(item);
         }
 
-        Venta venta = ventaService.registrarVenta(items);
-        JOptionPane.showMessageDialog(this,
-                "Venta registrada. ID: " + venta.getId() +
-                        "\nTotal: $" + venta.getTotal(),
-                "Venta confirmada",
-                JOptionPane.INFORMATION_MESSAGE);
+        try {
+            Venta venta = ventaService.registrarVenta(items);
 
-        limpiarCarrito();
+            JOptionPane.showMessageDialog(this,
+                    "Venta registrada correctamente.\n" +
+                            "ID: " + venta.getId() + "\n" +
+                            "Total: $" + venta.getTotal(),
+                    "Venta confirmada",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+            limpiarCarrito();
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this,
+                    "Error al registrar la venta:\n" + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void limpiarCarrito() {
+        carritoTableModel.setRowCount(0);
+        actualizarTotal();
+    }
+
+    private void actualizarTotal() {
+        int rowCount = carritoTableModel.getRowCount();
+        int total = 0;
+        for (int i = 0; i < rowCount; i++) {
+            total += (Integer) carritoTableModel.getValueAt(i, 4); // subtotal
+        }
+        totalLabel.setText("Total: $" + total);
     }
 }

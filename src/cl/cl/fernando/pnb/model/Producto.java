@@ -4,18 +4,45 @@ public class Producto {
 
     private int id;
     private String nombre;
-    private String categoria;
-    private String tipo;
-    private int precio;      // en pesos chilenos
+    private String categoria;    // BEBIDA, SNACK, TIEMPO_ARCADE
+    private String tipo;         // Ej: "Espresso", "Brownie", "15 minutos"
+    private String descripcion;
+    private int precio;          // en pesos chilenos
     private boolean activo;
 
-    public Producto(int id, String nombre, String categoria, String tipo, int precio, boolean activo) {
+    public Producto() {
+    }
+
+    // Constructor completo (con descripción)
+    public Producto(int id, String nombre, String categoria,
+                    String tipo, String descripcion,
+                    int precio, boolean activo) {
         this.id = id;
         this.nombre = nombre;
         this.categoria = categoria;
         this.tipo = tipo;
+        this.descripcion = descripcion;
         this.precio = precio;
         this.activo = activo;
+    }
+
+    // Constructor compatible sin descripción (por si lo usas en algún lado)
+    public Producto(int id, String nombre, String categoria,
+                    String tipo, int precio, boolean activo) {
+        this(id, nombre, categoria, tipo, "", precio, activo);
+    }
+
+    // Constructor sin id, con descripción (para inserts)
+    public Producto(String nombre, String categoria,
+                    String tipo, String descripcion,
+                    int precio, boolean activo) {
+        this(0, nombre, categoria, tipo, descripcion, precio, activo);
+    }
+
+    // Constructor sin id ni descripción
+    public Producto(String nombre, String categoria,
+                    String tipo, int precio, boolean activo) {
+        this(0, nombre, categoria, tipo, "", precio, activo);
     }
 
     // Getters y setters
@@ -52,6 +79,14 @@ public class Producto {
         this.tipo = tipo;
     }
 
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
     public int getPrecio() {
         return precio;
     }
@@ -70,6 +105,8 @@ public class Producto {
 
     @Override
     public String toString() {
-        return nombre + " ($" + precio + ")";
+        // Texto pensado para la lista de VENTAS:
+        // Ej: "Espresso (BEBIDA - Café) - $1500"
+        return nombre + " (" + categoria + " - " + tipo + ") - $" + precio;
     }
 }

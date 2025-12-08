@@ -1,45 +1,39 @@
 package cl.fernando.pnb.service;
 
 import cl.fernando.pnb.model.Usuario;
+import cl.fernando.pnb.repository.UsuarioRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public class UsuarioService {
 
-    private final List<Usuario> usuarios = new ArrayList<>();
+    private final UsuarioRepository repo;
 
-    public UsuarioService() {
-        // Usuario por defecto para login
-        usuarios.add(new Usuario(
-                "admin",
-                "1234",
-                "Administrador del sistema",
-                "Administrador",
-                true
-        ));
+    public UsuarioService(UsuarioRepository repo) {
+        this.repo = repo;
     }
 
     public boolean validarLogin(String username, String password) {
-        return usuarios.stream()
-                .anyMatch(u -> u.isActivo()
-                        && u.getUsername().equals(username)
-                        && u.getPassword().equals(password));
+        return repo.findByUsername(username)
+                .filter(u -> u.isActivo() && u.getPassword().equals(password))
+                .isPresent();
     }
 
     public List<Usuario> obtenerTodos() {
-        return new ArrayList<>(usuarios);
+        return repo.findAll();
     }
 
+    public Usuario guardar(Usuario usuario) {
+        return repo.save(usuario);
+    }
+
+    public void eliminar(int id) {
+        repo.deleteById(id);
+    }
+
+    // 🔵 MÉTODO NUEVO QUE USAN TUS PANELES
     public Optional<Usuario> buscarPorUsername(String username) {
-        return usuarios.stream()
-                .filter(u -> u.getUsername().equals(username))
-                .findFirst();
-    }
-
-    public void guardar(Usuario usuario) {
-        usuarios.removeIf(u -> u.getUsername().equals(usuario.getUsername()));
-        usuarios.add(usuario);
+        return repo.findByUsername(username);
     }
 }
